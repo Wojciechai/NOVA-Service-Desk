@@ -84,7 +84,7 @@ main{padding:26px clamp(18px,3vw,43px) 42px;min-width:0}.heading{display:flex;al
 <div class="app">
 <aside>
   <div class="brand"><div class="mark">N</div><div>NOVA Service Desk<small>Training environment · v0.7.0</small></div></div>
-  <div><div class="navtitle">Środowisko pracy</div><button type="button" class="navbtn" data-page="dashboard">▤ &nbsp; Dashboard</button><button type="button" class="navbtn active" data-page="work">▦ &nbsp; Centrum zgłoszeń</button><button type="button" class="navbtn" data-page="mail">✉ &nbsp; NOVA Mail</button><button type="button" class="navbtn" data-page="calendar">▣ &nbsp; Kalendarz</button><button type="button" class="navbtn" data-page="progress">◈ &nbsp; Postępy i XP</button><button type="button" class="navbtn" data-page="knowledge">▤ &nbsp; Baza wiedzy</button><button type="button" class="navbtn" data-page="settings">⚙ &nbsp; Dane i ustawienia</button></div>
+  <div><div class="navtitle">Środowisko pracy</div><button type="button" class="navbtn" data-page="dashboard">▤ &nbsp; Dashboard</button><button type="button" class="navbtn active" data-page="work">▦ &nbsp; Centrum zgłoszeń</button><button type="button" class="navbtn" data-page="mail">✉ &nbsp; NOVA Mail</button><button type="button" class="navbtn" data-page="phone">☎ &nbsp; NOVA Phone</button><button type="button" class="navbtn" data-page="calendar">▣ &nbsp; Kalendarz</button><button type="button" class="navbtn" data-page="progress">◈ &nbsp; Postępy i XP</button><button type="button" class="navbtn" data-page="knowledge">▤ &nbsp; Baza wiedzy</button><button type="button" class="navbtn" data-page="settings">⚙ &nbsp; Dane i ustawienia</button></div>
   <div class="bottomnote"><strong>Lokalnie i offline</strong><br>Scenariusze są fikcyjne. „Zdalny pulpit” to interaktywny model testowy, nie dostęp do Windows ani TeamViewer.<br><br>Postępy przechowywane lokalnie w przeglądarce. Eksportuj kopię zapasową w ustawieniach.</div>
 </aside>
 <main>
@@ -92,7 +92,7 @@ main{padding:26px clamp(18px,3vw,43px) 42px;min-width:0}.heading{display:flex;al
   <div id="shiftclock" class="shiftclock" aria-label="Zegar symulacji"></div><div id="nova-alerts" aria-live="polite"></div>
   <div id="stats" class="stats"></div>
   <div id="dashboardpage" class="hidden"></div><div id="workpage" class="grid"><section class="panel"><div class="panelhead"><h2>Kolejka zgłoszeń</h2><span id="ticketcount" class="tiny"></span></div><div id="queuecontrols" class="queue-tools"></div><div id="ticketlist" class="ticketlist"></div></section><section class="panel"><div id="ticketdetail" class="detail"></div></section></div>
-  <div id="mailpage" class="hidden"></div><div id="calendarpage" class="hidden"></div>
+  <div id="mailpage" class="hidden"></div><div id="phonepage" class="hidden"></div><div id="calendarpage" class="hidden"></div>
   <div id="progresspage" class="hidden"></div>
   <div id="knowledgepage" class="hidden"></div>
   <div id="settingspage" class="hidden"></div>
@@ -146,9 +146,9 @@ function allCases(day){const result=[];for(let n=1;n<=Math.min(day,MAX_DAYS);n++
 function dayCases(day){return [...casesForDay(day),...(state.extraCases||[]).filter(c=>c.day===day)];}
 
 const defaultItem=c=>({status:'open',checks:{},chat:[{side:'client',text:c.issue}],console:['NOVA SIM > Wpisz help, aby zobaczyć polecenia.'],notes:'',mailDraft:'',escalationDraft:'',escalationTeam:'L2',actions:[],penalties:0,escalation:null,escalationHistory:[],remote:{stage:0,app:'desktop',startOpen:false},faults:{},pc:{},createdAt:Date.now()});
-function fresh(){return {version:VERSION,startDate:startLocal(),day:1,page:'dashboard',queueSearch:'',queueStatus:'all',queueSort:'newest',mailFolder:'inbox',mailTicket:null,kbSearch:'',kbCategory:'all',kbArticle:'',notifications:[],selected:'INC-1001',tab:'chat',calendarOffset:0,items:{},earned:{},history:[],training:true,autoPause:true,extraCases:[],shiftHistory:[],rush:{checkedDay:0,lastRushDay:0,plan:null},clock:{remainingMs:1440000,manualPaused:false,autoPaused:false,lastTick:0,triggeredDays:[]}};}
+function fresh(){return {version:VERSION,startDate:startLocal(),day:1,page:'dashboard',queueSearch:'',queueStatus:'all',queueSort:'newest',mailFolder:'inbox',mailTicket:null,kbSearch:'',kbCategory:'all',kbArticle:'',notifications:[],selected:'INC-1001',tab:'chat',calendarOffset:0,items:{},earned:{},history:[],training:true,autoPause:true,extraCases:[],shiftHistory:[],rush:{checkedDay:0,lastRushDay:0,plan:null},phone:{checkedDay:0,plan:null,calls:[],selectedCall:null},clock:{remainingMs:1440000,manualPaused:false,autoPaused:false,lastTick:0,triggeredDays:[]}};}
 let state;
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.items&&v.startDate){state={...fresh(),...v};state.version=VERSION;state.clock={...fresh().clock,...(v.clock||{}),lastTick:Date.now()};state.autoPause=v.autoPause!==false;state.extraCases=sanitizeExtraCases(v.extraCases);state.shiftHistory=Array.isArray(v.shiftHistory)?v.shiftHistory.slice(-180):[];state.rush=sanitizeRushState(v.rush);state.notifications=Array.isArray(v.notifications)?v.notifications.slice(-40):[];return;}}catch{}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.items&&v.startDate){state={...fresh(),...v};state.version=VERSION;state.clock={...fresh().clock,...(v.clock||{}),lastTick:Date.now()};state.autoPause=v.autoPause!==false;state.extraCases=sanitizeExtraCases(v.extraCases);state.shiftHistory=Array.isArray(v.shiftHistory)?v.shiftHistory.slice(-180):[];state.rush=sanitizeRushState(v.rush);state.phone=sanitizePhoneState(v.phone);state.notifications=Array.isArray(v.notifications)?v.notifications.slice(-40):[];return;}}catch{}
 state=fresh();try{const old=JSON.parse(localStorage.getItem(OLD_KEY)||'null');if(old&&old.items){for(const c of RAW.slice(0,3)){const it=old.items[c.id];if(!it)continue;const copy={...defaultItem(c),...it,remote:{stage:0,app:'desktop',startOpen:false},faults:{},pc:{}};copy.chat=(it.chat||[]).map(m=>({...m,side:m.side==='user'?'client':m.side==='agent'?'agent':'system'}));state.items[c.id]=copy;if(copy.status==='resolved')state.earned[c.id]=baseXP(c); }state.selected=old.selected||'INC-1001';}}catch{}}
 load();
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{toast('Brak zapisu w przeglądarce. Zrób eksport danych.')}}
@@ -187,10 +187,10 @@ function penalize(message){const it=item();it.penalties++;logged(it,'BŁĄD: '+m
 function changePage(p){state.page=p;persist();render()}
 function render(){ensureItems();ensureMailState();refreshClock();renderAlerts();const all=cases(),resolved=all.filter(c=>completedStatus(state.items[c.id])).length;const waiting=all.filter(c=>!completedStatus(state.items[c.id])).length;const ng=nextGoal();
 byId('stats').innerHTML=`<div class="stat"><span>Symulowany dzień pracy</span><strong>${state.day}</strong><small>${formatDate(dateAt(state.startDate,state.day-1))}</small></div><div class="stat"><span>Rozwiązane zgłoszenia</span><strong>${resolved}</strong><small>${waiting} w kolejce</small></div><div class="stat"><span>Poziom Helpdesk</span><strong>LVL ${level()}</strong><small>${totalXP()} XP łącznie</small></div><div class="stat"><span>Nowe zgłoszenia dziś</span><strong>${dayCases(state.day).length}</strong><small>${all.filter(c=>c.special).length} specjalnych do tej pory</small></div>`;
-const labels={dashboard:['Panel pracownika','Twoja zmiana, kolejka i bieżące zadania'],mail:['NOVA Mail','Fikcyjna skrzynka powiązana ze zgłoszeniami'],work:['Centrum zgłoszeń','Kolejka incydentów, rozmowy i zdalna pomoc'],calendar:['Kalendarz pracy','Każdy kolejny dzień dodaje zgłoszenia. Starsze pozostają w kolejce.'],progress:['Postępy i XP','Poziomy, historia rozwiązanych problemów i wyniki'],knowledge:['Baza wiedzy L1','Pomoc techniczna i procedury w środowisku szkoleniowym'],settings:['Dane i ustawienia','Eksport postępów, ustawienia treningu i reset']};
+const labels={dashboard:['Panel pracownika','Twoja zmiana, kolejka i bieżące zadania'],mail:['NOVA Mail','Fikcyjna skrzynka powiązana ze zgłoszeniami'],phone:['NOVA Phone','Fikcyjne połączenia i notatki ze zgłoszeń'],work:['Centrum zgłoszeń','Kolejka incydentów, rozmowy i zdalna pomoc'],calendar:['Kalendarz pracy','Każdy kolejny dzień dodaje zgłoszenia. Starsze pozostają w kolejce.'],progress:['Postępy i XP','Poziomy, historia rozwiązanych problemów i wyniki'],knowledge:['Baza wiedzy L1','Pomoc techniczna i procedury w środowisku szkoleniowym'],settings:['Dane i ustawienia','Eksport postępów, ustawienia treningu i reset']};
 byId('heading').textContent=labels[state.page][0];byId('subtitle').textContent=labels[state.page][1];
 for(const p of Object.keys(labels)){byId(p==='work'?'workpage':p+'page').classList.toggle('hidden',p!==state.page);const nav=document.querySelector(`[data-page="${p}"]`);nav.classList.toggle('active',p===state.page)}
-if(state.page==='dashboard')renderDashboard(all);if(state.page==='mail')renderMail(all);if(state.page==='work')renderWork(all);if(state.page==='calendar')renderCalendar();if(state.page==='progress')renderProgress();if(state.page==='knowledge')renderKnowledge();if(state.page==='settings')renderSettings();
+if(state.page==='dashboard')renderDashboard(all);if(state.page==='mail')renderMail(all);if(state.page==='phone')renderPhone();if(state.page==='work')renderWork(all);if(state.page==='calendar')renderCalendar();if(state.page==='progress')renderProgress();if(state.page==='knowledge')renderKnowledge();if(state.page==='settings')renderSettings();
 }
 const statusLabels={open:'Nowe',progress:'W trakcie',waiting:'Oczekuje na klienta',escalated:'Przekazane L2',resolved:'Rozwiązane',closed:'Zamknięte',reopened:'Ponownie otwarte'};
 const completedStatus=it=>['resolved','closed'].includes(it?.status);
@@ -227,7 +227,7 @@ function ensureMailState(){
 }
 function renderAlerts(){
  const notices=Array.isArray(state.notifications)?state.notifications.slice(-3).reverse():[];
- byId('nova-alerts').innerHTML=notices.length?`<section class="card" style="margin-bottom:13px"><div class="progresshead"><h2>Powiadomienia</h2><button class="btn" data-dismiss-alerts="1">Wyczyść</button></div>${notices.map(n=>`<div class="ops-row"><div><strong>${e(n.title)}</strong><span class="tiny">Dzień ${Number(n.day)||state.day} · ${e(n.ticket)}</span></div><button class="btn" data-ticket="${e(n.ticket)}">Otwórz</button></div>`).join('')}</section>`:'';
+ byId('nova-alerts').innerHTML=notices.length?`<section class="card" style="margin-bottom:13px"><div class="progresshead"><h2>Powiadomienia</h2><button class="btn" data-dismiss-alerts="1">Wyczyść</button></div>${notices.map(n=>`<div class="ops-row"><div><strong>${e(n.title)}</strong><span class="tiny">Dzień ${Number(n.day)||state.day} · ${e(n.ticket)}</span></div><button class="btn" ${n.callId?'data-call-view="'+e(n.callId)+'"':'data-ticket="'+e(n.ticket)+'"'}>${n.callId?'Telefon':'Otwórz'}</button></div>`).join('')}</section>`:'';
 }
 function renderMail(all){
  const mailbox=all.filter(c=>state.items[c.id]?.mailThread?.length);
@@ -402,6 +402,112 @@ function advanceRush(){
  }
  if(changed){persist();render();}
 }
+
+function recordFirstResponse(c,channel){const it=state.items[c.id];if(it&&!it.firstResponse)it.firstResponse={day:state.day,channel};}
+function sanitizePhoneState(value){
+ const base={checkedDay:0,plan:null,calls:[],selectedCall:null};
+ if(!value||typeof value!=='object')return base;
+ const idOk=id=>/^CALL-[0-9]{3}-[0-9]{2}$/.test(String(id||''));
+ const callList=(Array.isArray(value.calls)?value.calls:[]).slice(-180)
+  .filter(c=>c&&idOk(c.id)&&/^INC-[A-Z0-9-]+$/.test(String(c.ticketId||'')))
+  .map(c=>({
+   id:String(c.id),day:Math.max(1,Math.min(MAX_DAYS,Number(c.day)||1)),ticketId:String(c.ticketId).slice(0,32),
+   status:['ringing','active','missed','completed'].includes(c.status)?c.status:'missed',
+   source:c.source==='rush'?'rush':'regular',
+   startedAtMs:Math.max(0,Math.min(1440000,Number(c.startedAtMs)||0)),
+   acceptedAtMs:Math.max(0,Math.min(1440000,Number(c.acceptedAtMs)||0)),
+   completedDay:Math.max(0,Math.min(MAX_DAYS,Number(c.completedDay)||0)),
+   callback:!!c.callback,note:String(c.note||'').slice(0,1200),noteDraft:String(c.noteDraft||'').slice(0,1200)
+  }));
+ const p=value.plan;
+ const cleanPlan=p&&Number.isInteger(p.day)&&p.day>=1&&p.day<=MAX_DAYS&&Array.isArray(p.events)?{
+   day:p.day,events:p.events.slice(0,3).filter(e=>e&&/^INC-[A-Z0-9-]+$/.test(String(e.ticketId||''))).map(e=>({ticketId:String(e.ticketId).slice(0,32),atMs:Math.max(60000,Math.min(1350000,Number(e.atMs)||500000)),source:e.source==='rush'?'rush':'regular'})),
+   next:Math.max(0,Math.min(3,Number(p.next)||0))
+ }:null;
+ if(cleanPlan)cleanPlan.next=Math.min(cleanPlan.next,cleanPlan.events.length);
+ const validSelected=idOk(value.selectedCall)?String(value.selectedCall):null;
+ return {checkedDay:Math.max(0,Math.min(MAX_DAYS,Number(value.checkedDay)||0)),plan:cleanPlan,calls:callList,selectedCall:validSelected};
+}
+function phoneState(){
+ if(!state.phone||typeof state.phone!=='object')state.phone=sanitizePhoneState(null);
+ return state.phone;
+}
+function ensurePhonePlan(){
+ const phone=phoneState();
+ if(phone.checkedDay===state.day)return;
+ phone.checkedDay=state.day;phone.plan=null;
+ if(state.day<2){persist();return;}
+ const eligible=cases().filter(c=>state.items[c.id]&&!completedStatus(state.items[c.id]));
+ if(!eligible.length){persist();return;}
+ const rush=state.rush?.plan?.day===state.day?state.rush.plan:null;
+ const count=rush?1+Math.floor(Math.random()*2):(Math.random()<.42?1:0);
+ if(!count){persist();return;}
+ const events=[];
+ for(let i=0;i<count;i++){
+  const c=eligible[Math.floor(Math.random()*eligible.length)];
+  const atMs=rush?Math.min(1280000,rush.startAtMs+80000+i*110000):180000+Math.floor(Math.random()*650000);
+  events.push({ticketId:c.id,atMs,source:rush?'rush':'regular'});
+ }
+ events.sort((a,b)=>a.atMs-b.atMs);
+ phone.plan={day:state.day,events,next:0};persist();
+}
+function advancePhone(){
+ const phone=phoneState(),plan=phone.plan,elapsed=1440000-state.clock.remainingMs;
+ let changed=false;
+ if(plan?.day===state.day){
+  while(plan.next<plan.events.length&&elapsed>=plan.events[plan.next].atMs){
+   const index=plan.next++,event=plan.events[index];
+   const c=getCase(event.ticketId);if(!c)continue;
+   const callId='CALL-'+String(state.day).padStart(3,'0')+'-'+String(index+1).padStart(2,'0');
+   if(phone.calls.some(p=>p.id===callId))continue;
+   phone.calls.push({id:callId,day:state.day,ticketId:c.id,status:'ringing',source:event.source,startedAtMs:elapsed,acceptedAtMs:0,completedDay:0,callback:false,note:'',noteDraft:''});
+   phone.calls=phone.calls.slice(-180);
+   state.notifications.push({title:'Telefon od '+c.user,day:state.day,ticket:c.id,callId});
+   changed=true;
+  }
+ }
+ for(const call of phone.calls){
+  if(call.status==='ringing'&&call.day===state.day&&elapsed-call.startedAtMs>=90000){
+   call.status='missed';const c=getCase(call.ticketId);
+   state.notifications.push({title:'Nieodebrane połączenie'+(c?' od '+c.user:''),day:state.day,ticket:call.ticketId,callId:call.id});changed=true;
+  }
+ }
+ if(changed){state.notifications=state.notifications.slice(-40);persist();render();}
+}
+function answerPhone(id){
+ const phone=phoneState(),call=phone.calls.find(c=>c.id===id);
+ if(!call||!['ringing','missed'].includes(call.status))return;
+ if(phone.calls.some(x=>x.status==='active'))return toast('Najpierw zakończ aktualną rozmowę.');
+ const c=getCase(call.ticketId);if(!c)return toast('Nie można znaleźć powiązanego zgłoszenia.');
+ call.callback=call.status==='missed';call.status='active';
+ call.acceptedAtMs=1440000-state.clock.remainingMs;
+ phone.selectedCall=call.id;
+ logged(state.items[c.id],call.callback?'Oddzwoniono do klienta':'Odebrano telefon od klienta');
+ persist();render();
+}
+function finishPhone(){
+ const phone=phoneState(),call=phone.calls.find(c=>c.id===phone.selectedCall);
+ if(!call||call.status!=='active')return;
+ const note=String(byId('phone-note')?.value||call.noteDraft||'').trim();
+ if(note.length<25)return toast('Podsumuj rozmowę i ustalenia (minimum 25 znaków).');
+ const c=getCase(call.ticketId);if(!c)return;
+ call.note=note.slice(0,1200);call.noteDraft='';call.status='completed';call.completedDay=state.day;
+ const it=state.items[c.id];
+ logged(it,'Telefon '+call.id+(call.callback?' (oddzwonienie)':'')+': '+call.note);
+ if(it.status==='open')it.status='progress';
+ recordFirstResponse(c,'telefon');
+ persist();render();toast('Rozmowa zapisana w zgłoszeniu '+c.id+'.');
+}
+function renderPhone(){
+ const phone=phoneState(),calls=phone.calls.slice().reverse();
+ const ring=calls.filter(x=>x.status==='ringing').length,missed=calls.filter(x=>x.status==='missed').length;
+ const active=phone.calls.some(x=>x.status==='active');
+ const selected=phone.calls.find(c=>c.id===phone.selectedCall)||calls.find(c=>['ringing','active','missed'].includes(c.status))||calls[0];
+ phone.selectedCall=selected?.id||null;
+ const labels={ringing:'Dzwoni',active:'Rozmowa trwa',missed:'Nieodebrane',completed:'Zakończono'};
+ const c=selected?getCase(selected.ticketId):null;
+ byId('phonepage').innerHTML=`<section class="card" style="margin-bottom:13px"><h2>NOVA Phone — centrala Helpdesk</h2><p class="hint">Fikcyjne połączenia przychodzące podczas zwykłych zmian i Rush Hour. Nie wykonujemy prawdziwych połączeń ani nagrań.</p><div class="kpi-grid"><div><strong>${ring}</strong><small>Dzwoniące</small></div><div><strong>${missed}</strong><small>Do oddzwonienia</small></div><div><strong>${calls.filter(x=>x.status==='completed').length}</strong><small>Obsłużone</small></div></div></section><div class="mail-layout"><section class="card"><h2>Lista połączeń</h2>${calls.length?calls.map(call=>{const t=getCase(call.ticketId);return `<button class="mail-item ${selected?.id===call.id?'selected':''}" data-call-select="${e(call.id)}"><strong>${e(t?.user||'Klient')} · ${e(labels[call.status])}</strong><div class="tiny">${e(call.id)} · dzień ${call.day} · ${e(t?.title||call.ticketId)}</div></button>`}).join(''):'<p class="hint">Brak połączeń. W trakcie zmiany mogą pojawić się nowe rozmowy.</p>'}</section><section class="card">${selected&&c?`<span class="tiny">${e(selected.id)} · ${e(labels[selected.status])} · ${selected.source==='rush'?'Rush Hour':'Zwykła zmiana'}</span><h2 style="margin-top:8px">${e(c.user)}</h2><div class="meta tiny"><span>${e(c.dept)}</span><span>${e(c.device)}</span></div><p class="hint" style="margin:12px 0">Powiązane zgłoszenie: ${e(c.id)} — ${e(c.title)}.</p><div class="btnrow"><button class="btn" data-ticket="${e(c.id)}">Przejdź do zgłoszenia</button>${selected.status==='ringing'?'<button class="btn primary" data-call-accept="'+e(selected.id)+'" '+(active?'disabled':'')+'>Odbierz</button>':''}${selected.status==='missed'?'<button class="btn primary" data-call-accept="'+e(selected.id)+'" '+(active?'disabled':'')+'>Oddzwoń</button>':''}</div>${selected.status==='active'? `<form id="phoneform" class="mail-compose" style="margin-top:14px"><label for="phone-note" class="tiny">Notatka z rozmowy: co zgłosił klient i jakie są dalsze kroki?</label><textarea id="phone-note" maxlength="1200" placeholder="Klient potwierdził..., ustalono..., następny krok...">${e(selected.noteDraft||'')}</textarea><button class="btn primary">Zapisz i zakończ rozmowę</button></form>`:''}${selected.status==='completed'? `<div class="mail-body"><strong>Notatka z rozmowy:</strong><p>${e(selected.note)}</p></div>`:''}${selected.status==='missed'?'<p class="hint">Oddzwoń, kiedy możesz. Samo nieodebranie połączenia nie powoduje automatycznej kary XP.</p>':''}`:'<div class="queue-empty">Żadne połączenie nie jest aktualnie zarejestrowane.</div>'}</section></div>`;
+}
 function isOverdue(c){return state.items[c.id]?.status!=='escalated'&&!completedStatus(state.items[c.id])&&state.day>c.day+(c.priority==='P1'?0:c.priority==='P2'?1:2)}
 function finishShift(reason){
  if(state.day>=MAX_DAYS){state.clock.manualPaused=true;toast('Osiągnięto limit 180 dni. Zapisz postępy.');refreshClock();return;}
@@ -409,10 +515,10 @@ function finishShift(reason){
  const list=cases(),unresolved=list.filter(c=>!completedStatus(state.items[c.id]));
  for(const c of unresolved){const it=state.items[c.id];it.carryCount=(it.carryCount||0)+1;if(!it.carrySince)it.carrySince=c.day;}
  const ended=list.filter(c=>completedStatus(state.items[c.id])&&state.history.some(h=>h.id===c.id&&h.day===previous)).length;
- const rush=state.rush?.plan;const burst=rush&&rush.day===previous?rush:null;const rushUntriaged=burst?list.filter(c=>c.rush&&c.day===previous&&c.priority==='P1'&&!Object.values(state.items[c.id]?.checks||{}).some(Boolean)).length:0;const rushEscalated=burst?list.filter(c=>c.rush&&c.day===previous&&state.items[c.id]?.escalationHistory?.length).length:0;
- state.shiftHistory.push({day:previous,closed:ended,carried:unresolved.length,reason,rushTickets:burst?.tickets||0,rushEmails:burst?.emails||0,rushUntriaged,rushEscalated});
+ const rush=state.rush?.plan;const burst=rush&&rush.day===previous?rush:null;const phoneCalls=phoneState().calls.filter(call=>call.day===previous);for(const call of phoneCalls)if(['ringing','active'].includes(call.status))call.status='missed';const rushUntriaged=burst?list.filter(c=>c.rush&&c.day===previous&&c.priority==='P1'&&!Object.values(state.items[c.id]?.checks||{}).some(Boolean)).length:0;const rushEscalated=burst?list.filter(c=>c.rush&&c.day===previous&&state.items[c.id]?.escalationHistory?.length).length:0;
+ state.shiftHistory.push({day:previous,closed:ended,carried:unresolved.length,reason,rushTickets:burst?.tickets||0,rushEmails:burst?.emails||0,rushUntriaged,rushEscalated,callsHandled:phoneCalls.filter(x=>x.status==='completed').length,callsMissed:phoneCalls.filter(x=>x.status==='missed').length});
  state.shiftHistory=state.shiftHistory.slice(-180);
- state.day++;if(state.rush)state.rush.plan=null;state.selected=dayCases(state.day)[0]?.id||unresolved[0]?.id||state.selected;processCustomerFollowups();processEscalationReplies();
+ state.day++;if(state.rush)state.rush.plan=null;if(state.phone)state.phone.plan=null;state.selected=dayCases(state.day)[0]?.id||unresolved[0]?.id||state.selected;processCustomerFollowups();processEscalationReplies();
  state.tab='chat';state.clock.remainingMs=1440000;state.clock.lastTick=Date.now();state.clock.manualPaused=false;
  ensureItems();persist();render();toast('Dzień '+previous+' zakończony. Przeniesiono '+unresolved.length+' niezakończonych spraw.');
 }
@@ -431,7 +537,7 @@ function clockTick(){
  if(!clockPauseReason()&&state.day<=MAX_DAYS){
   clock.remainingMs=Math.max(0,clock.remainingMs-delta);
   if(clock.remainingMs<=720000&&!clock.triggeredDays.includes(state.day)&&state.day>=3&&state.day%3===0)createEmergency();
-  ensureRushPlan();advanceRush();
+  ensureRushPlan();advanceRush();ensurePhonePlan();advancePhone();
   if(clock.remainingMs===0){finishShift('timer');return;}
  }
  refreshClock();
@@ -593,9 +699,9 @@ function renderKnowledge(){
 }
 function renderSettings(){byId('settingspage').innerHTML=`<div class="two"><section class="card"><h2>Kopia zapasowa postępów</h2><p class="desc" style="margin:12px 0">Postęp zapisuje się w localStorage tej przeglądarki. Przy zmianie urządzenia, usuwaniu danych przeglądarki lub zmianie lokalizacji pliku może być niedostępny.</p><div class="btnrow"><button class="btn primary" data-export="1">↓ Eksportuj postępy (.json)</button><button class="btn" data-import-click="1">↑ Importuj postępy (.json)</button></div><input id="importfile" class="hidden" type="file" accept=".json,application/json"><hr class="hr"><h3>Tryb ćwiczeń</h3><label class="clock-pref"><input type="checkbox" id="trainingmode" ${state.training?'checked':''}> Pokazuj wymagane kroki i podpowiedzi (Training Mode)</label><p class="hint">Wyłącz, aby ćwiczyć w trybie realistycznym bez listy wymaganych kroków.</p><hr class="hr"><h3>Ustawienia zegara</h3><p>24 minuty = jeden dzień symulacji. Wyłączony program nie odlicza czasu.</p><label class="clock-pref"><input type="checkbox" id="autopause" ${state.autoPause?'checked':''}> Automatycznie pauzuj po Alt+Tab / przejściu do innego okna</label><p class="hint">Pauza ręczna pozostaje aktywna po powrocie do aplikacji. Zegar nie odlicza czasu poza otwartą kartą.</p></section><section class="card"><h2>Administracja symulatorem</h2><p class="hint">Obecny dzień: ${state.day}. Poziom: ${level()}. Wersja: ${VERSION}.</p><div class="notice">Reset całej aplikacji usuwa postępy i historię XP z tej przeglądarki. Najpierw wykonaj eksport.</div><div class="btnrow"><button class="btn danger" data-resetall="1">Usuń wszystkie postępy</button></div><hr class="hr"><h3>Aktualnie v0.7.0</h3><ul class="list"><li>Kalendarz i zgłoszenia kolejnych dni.</li><li>Powracający użytkownicy i przypadki specjalne.</li><li>XP, poziomy i historia ukończonych zadań.</li><li>Panel kompetencji, osiągnięć i raportów zmian; tryb szkoleniowy/realistyczny.</li><li>Rush Hour: nieregularny napływ zgłoszeń i wiadomości, pauza oraz zapis zdarzeń.</li><li>Symulowany Menedżer urządzeń i dwa scenariusze sterowników.</li><li>Eskalacje L1 do L2, Network oraz Security z notatkami i odpowiedziami.</li><li>Przeszukiwalna baza wiedzy z kategoriami.</li><li>Kopie zapasowe JSON i migracja wcześniejszych wersji.</li></ul></section></div>`}
 function exportSave(){const blob=new Blob([JSON.stringify({...state,version:VERSION},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='NOVA_postep_v0.7.0.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-async function importSave(file){if(!file)return;try{if(file.size>3_000_000)throw Error('Plik ma więcej niż 3 MB.');const s=JSON.parse(await file.text());if(!s||typeof s!=='object'||!s.items||!Number.isInteger(s.day)||s.day<1||s.day>MAX_DAYS||typeof s.startDate!=='string'||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(s.startDate)||!s.earned||!Array.isArray(s.history))throw Error('Nieprawidłowy plik postępu NOVA.');if(!confirm('Zastąpić bieżący postęp danymi z pliku?'))return;const clean=fresh();clean.startDate=s.startDate;clean.day=s.day;clean.training=s.training!==false;clean.items=Object.fromEntries(Object.entries(s.items).filter(([k,v])=>/^INC-(100[1-9]|101[0-2]|DRV-01[12]|D[0-9]{3}|E[0-9]{3}|R[0-9]{3}-[0-9]{2})$/.test(k)&&v&&typeof v==='object').map(([k,v])=>[k,{...defaultItem({issue:'Nowe zgłoszenie'}),status:['open','progress','waiting','escalated','reopened','resolved','closed'].includes(v.status)?v.status:'open',checks:v.checks&&typeof v.checks==='object'?v.checks:{},chat:Array.isArray(v.chat)?v.chat.slice(-100):[],console:Array.isArray(v.console)?v.console.slice(-22):[],notes:String(v.notes||'').slice(0,2500),actions:Array.isArray(v.actions)?v.actions.slice(-70):[],penalties:Math.min(100,Math.max(0,Number(v.penalties)||0)),mailDraft:String(v.mailDraft||'').slice(0,1500),escalationDraft:String(v.escalationDraft||'').slice(0,1200),escalationTeam:['L2','Network','Security'].includes(v.escalationTeam)?v.escalationTeam:'L2',escalation:v.escalation&&['L2','Network','Security'].includes(v.escalation.team)?{team:v.escalation.team,reason:String(v.escalation.reason||'').slice(0,1200),day:Math.max(1,Math.min(MAX_DAYS,Number(v.escalation.day)||1)),pending:!!v.escalation.pending,returnedDay:Math.max(0,Math.min(MAX_DAYS,Number(v.escalation.returnedDay)||0))}:null,escalationHistory:Array.isArray(v.escalationHistory)?v.escalationHistory.filter(x=>x&&['L2','Network','Security'].includes(x.team)).slice(-12).map(x=>({team:x.team,reason:String(x.reason||'').slice(0,1200),day:Math.max(1,Math.min(MAX_DAYS,Number(x.day)||1)),pending:!!x.pending})):[],remote:{stage:Math.max(0,Math.min(4,Number(v.remote?.stage)||0)),app:'desktop',startOpen:false},faults:(v.faults&&typeof v.faults==='object')?v.faults:{},pc:(v.pc&&typeof v.pc==='object')?v.pc:{},carryCount:Math.max(0,Math.min(180,Number(v.carryCount)||0)),carrySince:Math.max(0,Math.min(180,Number(v.carrySince)||0)),confirmation:['customer','technical'].includes(v.confirmation)?v.confirmation:null,resolvedDay:Math.max(0,Math.min(MAX_DAYS,Number(v.resolvedDay)||0)),followupGenerated:!!v.followupGenerated,replyGenerated:!!v.replyGenerated,mailThread:Array.isArray(v.mailThread)?v.mailThread.filter(m=>m&&['in','out'].includes(m.direction)&&typeof m.body==='string').slice(-40).map(m=>({direction:m.direction,body:m.body.slice(0,1500),day:Math.max(1,Math.min(MAX_DAYS,Number(m.day)||1)),unread:!!m.unread})):[]}]));clean.earned=Object.fromEntries(Object.entries(s.earned).filter(([k,v])=>/^INC-/.test(k)&&Number.isFinite(Number(v))&&Number(v)>=0).map(([k,v])=>[k,Number(v)]));clean.history=s.history.filter(h=>h&&typeof h==='object').slice(-200).map(h=>({id:String(h.id||''),title:String(h.title||''),xp:Number(h.xp)||0,day:Number(h.day)||1,user:String(h.user||''),type:String(h.type||''),priority:String(h.priority||''),penalties:Math.max(0,Number(h.penalties)||0)}));clean.clock={...fresh().clock,...(s.clock||{}),lastTick:Date.now(),autoPaused:false};clean.autoPause=s.autoPause!==false;clean.extraCases=sanitizeExtraCases(s.extraCases);clean.rush=sanitizeRushState(s.rush);clean.shiftHistory=Array.isArray(s.shiftHistory)?s.shiftHistory.slice(-180):[];clean.notifications=Array.isArray(s.notifications)?s.notifications.filter(n=>n&&/^INC-/.test(String(n.ticket||''))).slice(-40).map(n=>({ticket:String(n.ticket),title:String(n.title||'').slice(0,130),day:Number(n.day)||clean.day})):[];state=clean;ensureItems();persist();render();toast('Postępy przywrócone.')}catch(err){toast('Nie udało się wczytać pliku: '+err.message)}}
+async function importSave(file){if(!file)return;try{if(file.size>3_000_000)throw Error('Plik ma więcej niż 3 MB.');const s=JSON.parse(await file.text());if(!s||typeof s!=='object'||!s.items||!Number.isInteger(s.day)||s.day<1||s.day>MAX_DAYS||typeof s.startDate!=='string'||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(s.startDate)||!s.earned||!Array.isArray(s.history))throw Error('Nieprawidłowy plik postępu NOVA.');if(!confirm('Zastąpić bieżący postęp danymi z pliku?'))return;const clean=fresh();clean.startDate=s.startDate;clean.day=s.day;clean.training=s.training!==false;clean.items=Object.fromEntries(Object.entries(s.items).filter(([k,v])=>/^INC-(100[1-9]|101[0-2]|DRV-01[12]|D[0-9]{3}|E[0-9]{3}|R[0-9]{3}-[0-9]{2})$/.test(k)&&v&&typeof v==='object').map(([k,v])=>[k,{...defaultItem({issue:'Nowe zgłoszenie'}),status:['open','progress','waiting','escalated','reopened','resolved','closed'].includes(v.status)?v.status:'open',checks:v.checks&&typeof v.checks==='object'?v.checks:{},chat:Array.isArray(v.chat)?v.chat.slice(-100):[],console:Array.isArray(v.console)?v.console.slice(-22):[],notes:String(v.notes||'').slice(0,2500),actions:Array.isArray(v.actions)?v.actions.slice(-70):[],penalties:Math.min(100,Math.max(0,Number(v.penalties)||0)),mailDraft:String(v.mailDraft||'').slice(0,1500),escalationDraft:String(v.escalationDraft||'').slice(0,1200),escalationTeam:['L2','Network','Security'].includes(v.escalationTeam)?v.escalationTeam:'L2',escalation:v.escalation&&['L2','Network','Security'].includes(v.escalation.team)?{team:v.escalation.team,reason:String(v.escalation.reason||'').slice(0,1200),day:Math.max(1,Math.min(MAX_DAYS,Number(v.escalation.day)||1)),pending:!!v.escalation.pending,returnedDay:Math.max(0,Math.min(MAX_DAYS,Number(v.escalation.returnedDay)||0))}:null,escalationHistory:Array.isArray(v.escalationHistory)?v.escalationHistory.filter(x=>x&&['L2','Network','Security'].includes(x.team)).slice(-12).map(x=>({team:x.team,reason:String(x.reason||'').slice(0,1200),day:Math.max(1,Math.min(MAX_DAYS,Number(x.day)||1)),pending:!!x.pending})):[],remote:{stage:Math.max(0,Math.min(4,Number(v.remote?.stage)||0)),app:'desktop',startOpen:false},faults:(v.faults&&typeof v.faults==='object')?v.faults:{},pc:(v.pc&&typeof v.pc==='object')?v.pc:{},carryCount:Math.max(0,Math.min(180,Number(v.carryCount)||0)),carrySince:Math.max(0,Math.min(180,Number(v.carrySince)||0)),confirmation:['customer','technical'].includes(v.confirmation)?v.confirmation:null,resolvedDay:Math.max(0,Math.min(MAX_DAYS,Number(v.resolvedDay)||0)),followupGenerated:!!v.followupGenerated,replyGenerated:!!v.replyGenerated,mailThread:Array.isArray(v.mailThread)?v.mailThread.filter(m=>m&&['in','out'].includes(m.direction)&&typeof m.body==='string').slice(-40).map(m=>({direction:m.direction,body:m.body.slice(0,1500),day:Math.max(1,Math.min(MAX_DAYS,Number(m.day)||1)),unread:!!m.unread})):[]}]));clean.earned=Object.fromEntries(Object.entries(s.earned).filter(([k,v])=>/^INC-/.test(k)&&Number.isFinite(Number(v))&&Number(v)>=0).map(([k,v])=>[k,Number(v)]));clean.history=s.history.filter(h=>h&&typeof h==='object').slice(-200).map(h=>({id:String(h.id||''),title:String(h.title||''),xp:Number(h.xp)||0,day:Number(h.day)||1,user:String(h.user||''),type:String(h.type||''),priority:String(h.priority||''),penalties:Math.max(0,Number(h.penalties)||0)}));clean.clock={...fresh().clock,...(s.clock||{}),lastTick:Date.now(),autoPaused:false};clean.autoPause=s.autoPause!==false;clean.extraCases=sanitizeExtraCases(s.extraCases);clean.rush=sanitizeRushState(s.rush);clean.phone=sanitizePhoneState(s.phone);clean.shiftHistory=Array.isArray(s.shiftHistory)?s.shiftHistory.slice(-180):[];clean.notifications=Array.isArray(s.notifications)?s.notifications.filter(n=>n&&/^INC-/.test(String(n.ticket||''))).slice(-40).map(n=>({ticket:String(n.ticket),title:String(n.title||'').slice(0,130),day:Number(n.day)||clean.day,callId:/^CALL-[0-9]{3}-[0-9]{2}$/.test(String(n.callId||''))?String(n.callId):null})):[];state=clean;ensureItems();persist();render();toast('Postępy przywrócone.')}catch(err){toast('Nie udało się wczytać pliku: '+err.message)}}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
-if(d.page)changePage(d.page);else if(d.mailFolder){state.mailFolder=d.mailFolder;state.mailTicket=null;persist();render()}else if(d.mailTicket)selectMailTicket(d.mailTicket);else if(d.dismissAlerts){state.notifications=[];persist();render()}else if(d.waitTicket)waitForCustomer();else if(d.resumeTicket)resumeCase();else if(d.closeConfirmed)closeConfirmed();else if(d.escalateTicket)escalateTicket();else if(d.ticket){state.selected=d.ticket;state.page='work';state.tab='chat';persist();render()}
+if(d.page)changePage(d.page);else if(d.mailFolder){state.mailFolder=d.mailFolder;state.mailTicket=null;persist();render()}else if(d.mailTicket)selectMailTicket(d.mailTicket);else if(d.callSelect){phoneState().selectedCall=d.callSelect;persist();render()}else if(d.callAccept)answerPhone(d.callAccept);else if(d.callView){phoneState().selectedCall=d.callView;state.page='phone';persist();render()}else if(d.dismissAlerts){state.notifications=[];persist();render()}else if(d.waitTicket)waitForCustomer();else if(d.resumeTicket)resumeCase();else if(d.closeConfirmed)closeConfirmed();else if(d.escalateTicket)escalateTicket();else if(d.ticket){state.selected=d.ticket;state.page='work';state.tab='chat';persist();render()}
 else if(d.tab){state.tab=d.tab;persist();render()}
 else if(d.kbArticle){state.kbArticle=d.kbArticle;persist();renderKBResults()}
 else if(d.chatask)chatAsk(d.chatask);
@@ -615,8 +721,8 @@ else if(d.export)exportSave();
 else if(d.importClick)byId('importfile').click();
 else if(d.resetall){if(confirm('Czy na pewno usunąć WSZYSTKIE postępy? Tej operacji nie można cofnąć bez pliku eksportu.')){state=fresh();ensureItems();persist();render();toast('Symulator zresetowany.')}}
 });
-document.addEventListener('submit',ev=>{if(ev.target.id==='chatform'){ev.preventDefault();chatCustom(byId('chatinput').value)}if(ev.target.id==='cmdform'){ev.preventDefault();command(byId('cmdinput').value)}if(ev.target.id==='remotecmdform'){ev.preventDefault();command(byId('remotecmdinput').value)}if(ev.target.id==='mailform'){ev.preventDefault();sendMail()}});
-document.addEventListener('input',ev=>{if(ev.target.id==='notes')item().notes=ev.target.value;if(ev.target.id==='mail-reply'){const c=getCase(state.mailTicket);if(c){state.items[c.id].mailDraft=String(ev.target.value||'').slice(0,1500);persist()}}if(ev.target.id==='escalation-reason'&&item()){item().escalationDraft=String(ev.target.value||'').slice(0,1200);persist()}if(ev.target.id==='queue-search'){state.queueSearch=ev.target.value.slice(0,120);persist();renderTicketList(cases())}if(ev.target.id==='kb-search'){state.kbSearch=ev.target.value.slice(0,120);state.kbArticle='';persist();renderKBResults()}});
+document.addEventListener('submit',ev=>{if(ev.target.id==='chatform'){ev.preventDefault();chatCustom(byId('chatinput').value)}if(ev.target.id==='cmdform'){ev.preventDefault();command(byId('cmdinput').value)}if(ev.target.id==='remotecmdform'){ev.preventDefault();command(byId('remotecmdinput').value)}if(ev.target.id==='mailform'){ev.preventDefault();sendMail()}if(ev.target.id==='phoneform'){ev.preventDefault();finishPhone()}});
+document.addEventListener('input',ev=>{if(ev.target.id==='notes')item().notes=ev.target.value;if(ev.target.id==='mail-reply'){const c=getCase(state.mailTicket);if(c){state.items[c.id].mailDraft=String(ev.target.value||'').slice(0,1500);persist()}}if(ev.target.id==='phone-note'){const phone=phoneState(),call=phone.calls.find(c=>c.id===phone.selectedCall);if(call){call.noteDraft=String(ev.target.value||'').slice(0,1200);persist()}}if(ev.target.id==='escalation-reason'&&item()){item().escalationDraft=String(ev.target.value||'').slice(0,1200);persist()}if(ev.target.id==='queue-search'){state.queueSearch=ev.target.value.slice(0,120);persist();renderTicketList(cases())}if(ev.target.id==='kb-search'){state.kbSearch=ev.target.value.slice(0,120);state.kbArticle='';persist();renderKBResults()}});
 document.addEventListener('change',ev=>{if(ev.target.id==='escalation-team'&&item()){item().escalationTeam=ev.target.value;persist()}if(ev.target.id==='queue-status'){state.queueStatus=ev.target.value;persist();render()}if(ev.target.id==='queue-sort'){state.queueSort=ev.target.value;persist();render()}if(ev.target.id==='kb-category'){state.kbCategory=ev.target.value;state.kbArticle='';persist();renderKnowledge()}if(ev.target.id==='importfile'){importSave(ev.target.files[0]);ev.target.value=''}if(ev.target.id==='trainingmode'){state.training=ev.target.checked;persist();render()}if(ev.target.id==='autopause'){state.autoPause=ev.target.checked;state.clock.autoPaused=state.autoPause&&!document.hasFocus();state.clock.lastTick=Date.now();persist();refreshClock()}});
 document.addEventListener('visibilitychange',()=>setAutoPause(document.hidden));
 window.addEventListener('blur',()=>setAutoPause(true));
