@@ -57,13 +57,24 @@ async function run(){
  assert(first.el('dashboardpage').innerHTML.includes('Bez 1. odpowiedzi'));
  assert(first.el('dashboardpage').innerHTML.includes('NOVA Phone'));
  console.log('PASS first response via chat/mail, unanswered filter and triage dashboard');
+ const trainingCall=harness({saved:base(2),random:.95});
+ trainingCall.tick(30000);
+ assert.strictEqual(trainingCall.state().phone.plan.events.length,1,'Day two always offers a training phone call');
+ assert.strictEqual(trainingCall.state().phone.plan.events[0].source,'regular');
+ console.log('PASS guaranteed first training call on day two');
 
  const clock={now:1796000000000},rush=harness({saved:base(3,clock.now),random:.10,clock});
  rush.tick(110000);
  assert(rush.state().phone.plan,'Peak day must schedule a phone event');
  assert.strictEqual(rush.state().phone.plan.events[0].source,'rush');
  rush.tick(110000);rush.tick(110000);
- rush.tick(60000);rush.tick(40000);
+ rush.tick(60000);
+ rush.click({ticket:'INC-1002'});rush.click({tab:'chat'});
+ const draft='Czy możemy potwierdzić, kiedy wystąpił problem z logowaniem?';
+ rush.input('chatinput',draft);
+ rush.tick(40000);
+ assert.strictEqual(rush.state().items['INC-1002'].chatDraft,draft);
+ assert(rush.el('ticketdetail').innerHTML.includes(draft),'Ringing phone must not erase a chat draft');
  let state=rush.state();
  assert.strictEqual(state.phone.calls.length,1);
  const id=state.phone.calls[0].id,ticketId=state.phone.calls[0].ticketId;
@@ -91,7 +102,7 @@ async function run(){
  assert.strictEqual(state.phone.calls[0].note,note);
  assert.strictEqual(state.items[ticketId].firstResponse.channel,'telefon');
  assert(state.items[ticketId].actions.some(x=>x.includes('Telefon '+id)));
- console.log('PASS peak call arrival, pause-safe timeout, missed callback and ticket-linked note');
+ console.log('PASS peak phone arrival, preserved chat draft, pause-safe timeout and ticket-linked callback');
 
  const count=state.phone.calls.length,sourceState=rush.state();
  const fresh=harness({store:rush.storage,random:.10,clock});
@@ -104,6 +115,7 @@ async function run(){
  assert.strictEqual(imported.state().phone.calls.length,count);
  assert.strictEqual(imported.state().phone.calls[0].note,note);
  assert.strictEqual(imported.state().items[ticketId].firstResponse.channel,'telefon');
+ assert.strictEqual(imported.state().items['INC-1002'].chatDraft,draft);
  assert(imported.state().notifications.some(n=>n.callId===id),'Call alert must survive JSON import');
  fresh.click({nextday:'1'});
  assert.strictEqual(fresh.state().shiftHistory.at(-1).callsHandled,1);
