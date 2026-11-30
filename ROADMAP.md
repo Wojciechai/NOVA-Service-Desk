@@ -32,6 +32,15 @@
 - [x] Offline searchable Knowledge Base 2.0 with ten categorized procedures and case-relevant guidance
 - [x] New simulated-state regression suite and GitHub Actions workflow configuration
 
+## Shipped in v0.8.0 — NOVA Phone & First-Response Triage
+
+- [x] Offline phone workspace, linked incoming calls, missed-call callbacks and notes saved to the original ticket
+- [x] Guaranteed day-two phone onboarding plus occasional random calls and 1–2 extra calls during an eligible Rush Hour
+- [x] Calls follow active workday time, respect pause and never punish a missed call automatically
+- [x] First-response records across chat, e-mail and completed calls, plus work-queue filters and dashboard indicators
+- [x] Call logs, drafts, state-machine progress and JSON backup/restore for old and current saves
+- [x] Shift summaries for answered/missed phone events and a dedicated v0.8 regression suite
+
 ## Next lifecycle improvements — proposed, not yet implemented
 
 - [ ] Generalize real customer follow-ups, partial repairs, recurrences and reopening conditions to more scenario types rather than the single authored Outlook recurrence
@@ -40,6 +49,13 @@
 - [ ] Explicit company policies for customer-confirmation windows and technically justified resolution
 - [ ] More realistic email scenarios and validation of communication quality, without pretending to have unrestricted AI
 - [ ] More extensive migration, abuse-case and real-browser interaction tests
+
+## Further communications and triage — proposed
+
+- [ ] Phone-originated incidents: create a new ticket from a previously unregistered caller, with identity verification and a valid incident description
+- [ ] More realistic call dialogue branches, hold/transfer, call-back reminders, voice-mail queue and call handling quality checks
+- [ ] Real first-response versus resolution SLA clocks, business-hour policies and pause/wait rules beyond the current first-response indicator
+- [ ] Expand dynamic correlation between telephone spikes, Rush Hour, server outages and linked incident groups
 
 ## Next iterations
 
