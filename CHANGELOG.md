@@ -4,6 +4,26 @@ All notable **application changes** are recorded here, with newest versions firs
 
 Dates refer to when the development versions were prepared. The v0.3.0, v0.4.0 and v0.5.0 entries describe actual development stages that were subsequently combined into the current v0.5.1 application; they are **not separate public GitHub releases**.
 
+## [0.8.0] — 2026-11-30 — NOVA Phone & First-Response Triage
+
+### Added
+- **NOVA Phone:** a dedicated offline call workspace with incoming calls linked to existing incidents, caller identity, related-ticket navigation and a chronological call log.
+- **Inbound scheduling:** a guaranteed introductory phone call on simulated day 2; thereafter a call on roughly 42% of non-peak shifts, and 1–2 calls alongside the usual tickets and e-mails when Rush Hour is scheduled.
+- **Missed calls and callbacks:** unanswered calls become missed after 90 seconds of active simulated time. Agents can call back, record the conversation and attach the note to the associated ticket without automatically losing XP for a missed call.
+- **First-response tracking:** the first customer-facing chat message, outgoing e-mail or completed phone conversation records the day and channel of first contact. The dashboard, work queue filter and progress view highlight active cases awaiting first response.
+- **Phone shift summaries:** counts of completed and missed calls are visible in the history of completed shifts.
+- **Persisted phone state:** call schedules, incoming events, callback status, call notes, unfinished notes and first-response data survive refresh and JSON backup/restore.
+- **New regression suite:** `scripts/v08-checks.js` covers first response, guaranteed day-two call, Rush Hour phone delivery, pause-safe missed call handling, callbacks, ticket notes, JSON import, legacy migration and duplicate prevention.
+
+### Improved
+- Preserved unfinished **chat messages** and report notes when incoming calls or other events refresh the workspace, including through JSON backup imports.
+- The Helpdesk dashboard links directly to the phone queue and surfaces ringing/unreturned calls.
+
+### Verification and limitations
+- All **six** simulated-DOM regression suites passed, including the original 12 incident workflows and v0.6/v0.7 behavior. A duplicate `Math` binding in the legacy regression harness was corrected to restore deterministic test randomness.
+- GitHub Actions was configured to run the new suite, but hosted execution was not independently confirmed at release-writing time.
+- The phone module is **not real telephony**. Calls are fictional, link to previously registered tickets and do not yet create new incidents from telephone conversations. First-response tracking is not an enterprise SLA clock; full browser UI and long-duration use remain to be verified.
+
 ## [0.7.0] — 2026-11-27 — Rush Hour & IT Operations
 
 ### Added
