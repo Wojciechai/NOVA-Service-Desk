@@ -20,6 +20,7 @@ jobs:
           node --check scripts/hotfix-checks.js
           node --check scripts/operations-checks.js
           node --check scripts/v07-checks.js
+          node --check scripts/v08-checks.js
       - name: Old state-machine checks
         run: node scripts/regression.js NOVA_Service_Desk.html
       - name: All original cases
@@ -30,3 +31,5 @@ jobs:
         run: node scripts/operations-checks.js NOVA_Service_Desk.html
       - name: v0.7.0 new workflows
         run: node scripts/v07-checks.js NOVA_Service_Desk.html
+      - name: v0.8.0 phone and first-response triage
+        run: node scripts/v08-checks.js NOVA_Service_Desk.html
