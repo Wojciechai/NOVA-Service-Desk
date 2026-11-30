@@ -99,3 +99,36 @@ node scripts/v07-checks.js NOVA_Service_Desk.html
 A new `.github/workflows/ci.yml` runs these five suites on pushes and pull requests. **The hosted GitHub Actions outcome was not directly verified** at the time this report was written.
 
 **Manual checks still needed on the user's computer:** browser layout for Device Manager and Knowledge Base 2.0, correct handling of hardware-like controls, long active Rush Hours, keyboard navigation, export/import through the actual file picker, and a full 24-minute day without pauses. This application never accesses a real customer computer or modifies Windows drivers.
+
+
+## v0.8.0 — NOVA Phone & First-Response Triage (2026-11-30)
+
+**Method:** embedded browser application script evaluated in a stubbed DOM/localStorage runtime with deterministic event timing. This is a state/markup test, **not** a true browser UI or deployed CI result.
+
+- [x] Day-one legacy start preserved with the same three cases.
+- [x] Initial client contact via chat and outgoing e-mail is recorded with its channel; active uncontacted tickets are correctly filtered and reflected on the dashboard.
+- [x] A guaranteed introductory call is scheduled on day 2 even when general randomness does not select a call.
+- [x] A Rush Hour schedules incoming calls; call events are attached to existing cases and surfaced as notifications.
+- [x] Manual pause freezes both the workday timer and the active ringing/missed-call countdown.
+- [x] A ringing call becomes missed after 90 seconds of active time; returning the call and completing a meaningful note writes to the original ticket.
+- [x] First telephone response is recorded on the case; the call's completion does not award extra ticket XP.
+- [x] Unsent chat messages survive incoming work events and JSON backups.
+- [x] Refresh preserves call history and does not issue duplicate calls from an already processed schedule.
+- [x] JSON import restores calls, notes, notifications, customer contact tracking and existing v0.7 saves.
+- [x] End-of-shift report includes completed/missed phone statistics.
+- [x] All prior **five** regression suites remain passing, including **12/12** original incident workflows, v0.5.1 hotfixes, v0.6.0 mail and v0.7.0 Rush Hour/driver/escalation flows.
+
+**Commands:**
+
+```bash
+node scripts/regression.js NOVA_Service_Desk.html
+node scripts/scenario-checks.js NOVA_Service_Desk.html
+node scripts/hotfix-checks.js NOVA_Service_Desk.html
+node scripts/operations-checks.js NOVA_Service_Desk.html
+node scripts/v07-checks.js NOVA_Service_Desk.html
+node scripts/v08-checks.js NOVA_Service_Desk.html
+```
+
+GitHub Actions has been configured to execute all six suites. **Hosted workflow success is not claimed without its run result.**
+
+**Remaining manual checks:** visual and interactive verification in a real browser, actual phone-page accessibility, keyboard focus during calls, realistic 24-minute timing, switching away and back with unsent chat drafts, phone-related backup through the real file picker and larger-scale call log performance.
